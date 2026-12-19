@@ -50,6 +50,10 @@ The whole point of Secret Santa is that you don't know who your Santa is, so I w
 - Private-link tokens are random, and only a SHA-256 hash is stored.
 - Your match stays blurred until you tap reveal, and nothing on the page hints at it before then.
 
+## Running it in a locked-down AWS sandbox
+
+My personal AWS account was stuck in identity verification, so I deployed the live demo into a free AWS Builder Center sandbox. That sandbox blocks CloudFormation, DynamoDB and IAM role creation. Instead of giving up on a live link, I added a small S3 storage adapter that speaks the same table calls the app already uses, and deployed the Lambda function and HTTP API directly with the AWS CLI. The SAM + DynamoDB version is still the main design; the same test suite runs against both.
+
 ## What I learned
 
 - A single DynamoDB table with clear key patterns (`GROUP#id` plus `META`, `MEMBER#id` and `MSG#...`) was enough for the whole app, and a single Lambda kept things simple to deploy and debug.
@@ -63,6 +67,6 @@ The whole point of Secret Santa is that you don't know who your Santa is, so I w
 - A reveal-party mode on gift day
 - Product previews for wishlist links
 
-**Try it:** [live link, added after deploy]
+**Try it:** https://0wd7aeu7qe.execute-api.us-west-2.amazonaws.com/ (temporary AWS sandbox)
 **Code:** https://github.com/Shrivats37/secret-santa-sorted
 **Demo video:** [video link]

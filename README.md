@@ -6,6 +6,8 @@ Every December someone in the group ends up running Secret Santa from a WhatsApp
 
 Built for **Winter Hacks 2026 (WeMakeDevs × AWS Builder Center)**.
 
+**Live demo:** https://0wd7aeu7qe.execute-api.us-west-2.amazonaws.com/ (runs in a temporary AWS Builder Center sandbox, so it may be offline after Dec 20, 2026. See *Deploying to a locked-down sandbox* below.)
+
 <p align="center">
   <img src="docs/home.png" width="190" alt="Home screen">
   <img src="docs/organizer.png" width="190" alt="Organizer tools">
@@ -65,6 +67,8 @@ It's fully serverless, so it costs close to ₹0 when nobody is using it and sca
 template.yaml        AWS SAM template (API Gateway + Lambda + DynamoDB + Bedrock access)
 src/app.py           Lambda handler: routes, data access, Bedrock call
 src/draw.py          Fair draw algorithm (single gift circle, exclusions, fallback)
+src/store_s3.py      S3 storage fallback for sandboxes without DynamoDB
+deploy-sandbox.sh    CLI deploy for locked-down sandboxes (no CloudFormation)
 src/static/index.html  The whole frontend (vanilla JS, mobile-first)
 dev_server.py        Run everything locally with a fake DynamoDB (no AWS needed)
 tests/               pytest tests for the draw and the full API flow
@@ -98,6 +102,10 @@ To update after a code change, just run `sam deploy` again. To delete everything
 > The rest of the app works even if Bedrock is unavailable.
 
 **Deploying from your own laptop instead:** install the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) and [SAM CLI](https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html), run `aws configure`, then follow step 3 onward.
+
+## Deploying to a locked-down sandbox
+
+The live demo runs in an AWS Builder Center workshop sandbox. That account blocks CloudFormation, DynamoDB and creating IAM roles, so `sam deploy` can't run there. For that case the app has a small S3 storage fallback (`src/store_s3.py`, switched on with `STORAGE=s3`) that supports exactly the table calls the app makes, and `deploy-sandbox.sh` creates the Lambda function and HTTP API with the AWS CLI instead. Everything else (API Gateway, Lambda, Bedrock gift ideas) is the same. The tests run the whole API suite against both storage options.
 
 ## Run it locally (no AWS account needed)
 
