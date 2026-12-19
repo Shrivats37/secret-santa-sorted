@@ -1,0 +1,84 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  Secret Santa, Sorted - gift exchanges for hostels, classes and offices.
+  Private wishlists, a fair draw, anonymous hints and AI gift ideas.
+
+Parameters:
+  GiftIdeasModelId:
+    Type: String
+    Default: apac.amazon.nova-lite-v1:0
+    Description: >
+      Amazon Bedrock model (or inference profile) used for gift ideas.
+      Leave empty to switch the AI gift ideas feature off.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    MemorySize: 256
+    Timeout: 25
+
+Resources:
+  SantaTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: pk
+          AttributeType: S
+        - AttributeName: sk
+          AttributeType: S
+      KeySchema:
+        - AttributeName: pk
+          KeyType: HASH
+        - AttributeName: sk
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: ttl
+        Enabled: true
+
+  SantaApi:
+    Type: AWS::Serverless::HttpApi
+    Properties:
+      DefaultRouteSettings:
+        ThrottlingBurstLimit: 50
+        ThrottlingRateLimit: 25
+
+  SantaFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: app.handler
+      Environment:
+        Variables:
+          TABLE_NAME: !Ref SantaTable
+          GIFT_IDEAS_MODEL_ID: !Ref GiftIdeasModelId
+      Policies:
+        - DynamoDBCrudPolicy:
+            TableName: !Ref SantaTable
+        - Statement:
+            - Effect: Allow
+              Action:
+                - bedrock:InvokeModel
+              Resource: "*"
+      Events:
+        Home:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SantaApi
+            Path: /
+            Method: GET
+        Everything:
+          Type: HttpApi
+          Properties:
+            ApiId: !Ref SantaApi
+            Path: /{proxy+}
+            Method: ANY
+
+Outputs:
+  AppUrl:
+    Description: Open this link to use Secret Santa, Sorted
+    Value: !Sub "https://${SantaApi}.execute-api.${AWS::Region}.amazonaws.com/"
+  TableName:
+    Value: !Ref SantaTable

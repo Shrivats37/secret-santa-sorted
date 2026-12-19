@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Secret Santa, Sorted</title>
+<meta name="description" content="Gift exchanges for your hostel, class or office. Private wishlists, a fair draw, anonymous hints.">
+<meta name="theme-color" content="#123d2f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pine: #123d2f;
+    --pine-2: #1d5a45;
+    --cream: #fbf6ee;
+    --card: #ffffff;
+    --ink: #1f2a26;
+    --muted: #66736d;
+    --line: #e7dfd2;
+    --berry: #c2343c;
+    --berry-2: #a3262e;
+    --gold: #e0a53a;
+    --mint: #e6f2ec;
+    --radius: 18px;
+    --shadow: 0 1px 2px rgba(18,61,47,.06), 0 8px 24px rgba(18,61,47,.08);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 16px; line-height: 1.5; color: var(--ink); background: var(--cream);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: Fraunces, Georgia, serif; line-height: 1.15; margin: 0 0 .4em; color: var(--pine); }
+  h1 { font-size: clamp(2rem, 7vw, 3.1rem); font-weight: 800; letter-spacing: -.01em; }
+  h2 { font-size: 1.35rem; font-weight: 600; }
+  h3 { font-size: 1.05rem; font-weight: 600; }
+  p { margin: 0 0 .8em; }
+  a { color: var(--pine-2); }
+  .wrap { max-width: 640px; margin: 0 auto; padding: 0 18px 64px; }
+
+  /* top hero band */
+  .hero {
+    background: radial-gradient(1200px 400px at 50% -100px, #2a7a5d 0%, var(--pine) 60%);
+    color: var(--cream); padding: 28px 0 54px; position: relative; overflow: hidden;
+  }
+  .hero h1 { color: #fff; }
+  .hero p { color: #d7e8df; max-width: 34em; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: #fff; text-decoration: none; margin-bottom: 26px; }
+  .brand span.logo { font-size: 1.4rem; }
+  .snow { position: absolute; inset: 0; pointer-events: none; opacity: .55; }
+  .snow i { position: absolute; top: -10px; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: fall linear infinite; }
+  @keyframes fall { to { transform: translateY(420px) translateX(20px); } }
+  @media (prefers-reduced-motion: reduce) { .snow { display: none; } }
+  .pull { margin-top: -36px; position: relative; }
+
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; border: 1px solid rgba(18,61,47,.05); }
+  .card.tint { background: var(--mint); box-shadow: none; }
+  .row { display: flex; gap: 10px; align-items: center; }
+  .row.wrap-ok { flex-wrap: wrap; }
+  .spread { justify-content: space-between; }
+  .grow { flex: 1; min-width: 0; }
+  .muted { color: var(--muted); }
+  .small { font-size: .875rem; }
+  .center { text-align: center; }
+
+  label { display: block; font-weight: 600; font-size: .9rem; margin: 12px 0 6px; }
+  input, textarea, select {
+    width: 100%; font: inherit; color: var(--ink); background: #fff;
+    border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; outline: none;
+  }
+  textarea { min-height: 120px; resize: vertical; }
+  input:focus, textarea:focus, select:focus { border-color: var(--pine-2); box-shadow: 0 0 0 3px rgba(29,90,69,.15); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .grid2 label { margin-top: 12px; }
+
+  button, .btn {
+    font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 12px 18px; cursor: pointer;
+    background: var(--berry); color: #fff; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; transition: background .15s, transform .05s;
+  }
+  button:hover, .btn:hover { background: var(--berry-2); }
+  button:active { transform: translateY(1px); }
+  button:disabled { opacity: .55; cursor: default; }
+  .btn-block { width: 100%; margin-top: 16px; padding: 14px; font-size: 1.02rem; }
+  .btn-ghost { background: transparent; color: var(--pine); border: 1.5px solid var(--line); }
+  .btn-ghost:hover { background: #f4efe6; }
+  .btn-pine { background: var(--pine); }
+  .btn-pine:hover { background: var(--pine-2); }
+  .btn-wa { background: #1f9d55; }
+  .btn-wa:hover { background: #17834a; }
+  .btn-sm { padding: 8px 12px; font-size: .875rem; border-radius: 10px; }
+  .x { background: none; color: var(--muted); padding: 4px 8px; font-size: 1.1rem; }
+  .x:hover { background: #f4efe6; color: var(--berry); }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+  .chip { background: #f4efe6; color: var(--pine); border-radius: 999px; padding: 4px 12px; font-size: .85rem; font-weight: 500; }
+  .chip.gold { background: #fbefd6; color: #7a5410; }
+
+  .members { list-style: none; padding: 0; margin: 8px 0 0; }
+  .members li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); }
+  .members li:first-child { border-top: 0; }
+  .avatar { width: 34px; height: 34px; flex: 0 0 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; color: #fff; font-size: .9rem; }
+  .tick { color: #1f9d55; font-weight: 600; font-size: .85rem; }
+  .pending { color: var(--muted); font-size: .85rem; }
+
+  .reveal { text-align: center; padding: 30px 20px; background: linear-gradient(160deg, var(--berry) 0%, #8f1f27 100%); color: #fff; }
+  .reveal h2, .reveal h3 { color: #fff; }
+  .reveal .who { font-family: Fraunces, Georgia, serif; font-size: clamp(2rem, 9vw, 2.8rem); font-weight: 800; margin: 6px 0 4px; transition: filter .5s; }
+  .reveal.hidden .who { filter: blur(14px); user-select: none; }
+  .gift { font-size: 3.2rem; display: inline-block; animation: wiggle 2.2s ease-in-out infinite; }
+  @keyframes wiggle { 0%,100% { transform: rotate(0) } 10% { transform: rotate(-8deg) } 20% { transform: rotate(8deg) } 30% { transform: rotate(0) } }
+  .reveal button { background: #fff; color: var(--berry); margin-top: 12px; }
+  .reveal button:hover { background: #fde9ea; }
+
+  .wish { list-style: none; padding: 0; margin: 6px 0 0; }
+  .wish li { padding: 10px 12px; background: #faf7f1; border-radius: 10px; margin-bottom: 8px; word-break: break-word; }
+  .wish li::before { content: "🎀 "; }
+  .note { background: #fff8e6; border-left: 3px solid var(--gold); padding: 10px 12px; border-radius: 8px; white-space: pre-wrap; word-break: break-word; }
+
+  .tabs { display: flex; gap: 6px; background: #f4efe6; padding: 4px; border-radius: 12px; margin-bottom: 12px; }
+  .tabs button { flex: 1; background: transparent; color: var(--muted); padding: 9px 8px; font-size: .9rem; }
+  .tabs button.on { background: #fff; color: var(--pine); box-shadow: var(--shadow); }
+  .chat { display: flex; flex-direction: column; gap: 8px; max-height: 340px; overflow-y: auto; padding: 4px 2px 8px; }
+  .bubble { max-width: 80%; padding: 9px 13px; border-radius: 16px; word-break: break-word; white-space: pre-wrap; }
+  .bubble.them { background: #f1ede5; align-self: flex-start; border-bottom-left-radius: 4px; }
+  .bubble.me { background: var(--pine); color: #fff; align-self: flex-end; border-bottom-right-radius: 4px; }
+  .bubble time { display: block; font-size: .7rem; opacity: .65; margin-top: 2px; }
+  .empty { color: var(--muted); text-align: center; padding: 18px 8px; font-size: .92rem; }
+
+  .idea { padding: 12px 0; border-top: 1px solid var(--line); }
+  .idea:first-child { border-top: 0; }
+  .idea b { color: var(--pine); }
+  .price { float: right; font-weight: 600; color: #7a5410; }
+
+  .progress { height: 10px; background: #f1ede5; border-radius: 99px; overflow: hidden; margin: 8px 0 4px; }
+  .progress div { height: 100%; background: linear-gradient(90deg, var(--gold), var(--berry)); border-radius: 99px; transition: width .4s; }
+
+  .toggle { display: flex; align-items: center; gap: 12px; cursor: pointer; font-weight: 600; margin: 0; }
+  .toggle input { width: 22px; height: 22px; accent-color: var(--pine); margin: 0; }
+
+  .linkbox { display: flex; gap: 8px; margin-top: 8px; }
+  .linkbox input { font-size: .85rem; color: var(--muted); }
+
+  .steps { counter-reset: s; list-style: none; padding: 0; margin: 0; }
+  .steps li { position: relative; padding: 0 0 14px 44px; }
+  .steps li::before { counter-increment: s; content: counter(s); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%; background: var(--mint); color: var(--pine); display: grid; place-items: center; font-weight: 700; }
+
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(120px); background: var(--ink); color: #fff; padding: 12px 18px; border-radius: 12px; font-size: .92rem; transition: transform .25s; z-index: 50; max-width: 90vw; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.err { background: var(--berry-2); }
+
+  details summary { cursor: pointer; font-weight: 600; color: var(--pine); list-style: none; }
+  details summary::-webkit-details-marker { display: none; }
+  details summary::after { content: " ▾"; color: var(--muted); }
+  details[open] summary::after { content: " ▴"; }
+
+  .loading { text-align: center; padding: 60px 0; color: var(--muted); }
+  .footer { text-align: center; color: var(--muted); font-size: .8rem; margin-top: 28px; }
+  @media (max-width: 420px) { .grid2 { grid-template-columns: 1fr; } .card { padding: 16px; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="snow" id="snow"></div>
+  <div class="wrap" style="padding-bottom:0">
+    <a class="brand" href="#"><span class="logo">🎁</span> Secret Santa, Sorted</a>
+    <div id="heroText"></div>
+  </div>
+</header>
+<main class="wrap pull" id="app"><div class="loading">Loading…</div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const API = window.SANTA_API || "";
+const $app = document.getElementById("app");
+const $hero = document.getElementById("heroText");
+
+/* ---------- small helpers ---------- */
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const rupees = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
+const colors = ["#c2343c", "#1d5a45", "#e0a53a", "#3b6ea8", "#8a4fb3", "#d0673a", "#2f8f83"];
+const colorFor = (s) => colors[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % colors.length];
+const initials = (n) => String(n).trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase();
+
+function toast(msg, isErr) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className = "toast show" + (isErr ? " err" : "");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => (t.className = "toast"), 3200);
+}
+
+function daysTo(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr + "T00:00:00");
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.round((d - today) / 86400000);
+}
+function prettyDate(dateStr) {
+  if (!dateStr) return "";
+  return new Date(dateStr + "T00:00:00").toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+}
+function timeAgo(iso) {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " h ago";
+  return new Date(iso).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+}
+
+/* ---------- saved groups on this device ---------- */
+const STORE_KEY = "ssorted.groups";
+function loadGroups() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || "{}"); } catch (e) { return memoryStore; }
+}
+let memoryStore = {};
+function saveGroup(gid, data) {
+  const all = loadGroups();
+  all[gid] = { ...(all[gid] || {}), ...data };
+  memoryStore = all;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(all)); } catch (e) {}
+}
+function forgetGroup(gid) {
+  const all = loadGroups(); delete all[gid]; memoryStore = all;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(all)); } catch (e) {}
+}
+function flag(key, val) {
+  try { if (val === undefined) return localStorage.getItem(key); localStorage.setItem(key, val); } catch (e) { return null; }
+}
+
+/* ---------- API ---------- */
+async function api(method, path, body, cred) {
+  const headers = { "content-type": "application/json" };
+  if (cred) headers.authorization = "Bearer " + cred;
+  let res;
+  try {
+    res = await fetch(API + path, { method, headers, body: body ? JSON.stringify(body) : undefined });
+  } catch (e) {
+    throw new Error("Couldn't reach the server. Check your internet and try again.");
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { const err = new Error(data.error || "Something went wrong."); err.status = res.status; throw err; }
+  return data;
+}
+
+function busy(btn, on, text) {
+  if (!btn) return;
+  if (on) { btn.dataset.label = btn.innerHTML; btn.disabled = true; btn.innerHTML = text || "Working…"; }
+  else { btn.disabled = false; btn.innerHTML = btn.dataset.label || btn.innerHTML; }
+}
+
+/* ---------- snow ---------- */
+(function makeSnow() {
+  const box = document.getElementById("snow");
+  for (let i = 0; i < 28; i++) {
+    const f = document.createElement("i");
+    const size = 2 + Math.random() * 5;
+    f.style.cssText = `left:${Math.random() * 100}%;width:${size}px;height:${size}px;opacity:${0.3 + Math.random() * 0.7};animation-duration:${6 + Math.random() * 8}s;animation-delay:${-Math.random() * 12}s`;
+    box.appendChild(f);
+  }
+})();
+
+/* ---------- router ---------- */
+let pollTimer = null;
+function route() {
+  clearInterval(pollTimer);
+  window.scrollTo(0, 0);
+  const h = location.hash.replace(/^#\/?/, "");
+  const parts = h.split("/");
+  if (parts[0] === "join" && parts[1] && parts[2]) return viewJoin(parts[1], decodeURIComponent(parts[2]));
+  if (parts[0] === "k" && parts[1]) return importKey(decodeURIComponent(parts[1]));
+  if (parts[0] === "g" && parts[1]) return viewGroup(parts[1]);
+  return viewHome();
+}
+window.addEventListener("hashchange", route);
+
+function importKey(cred) {
+  const gid = cred.split(".")[0];
+  saveGroup(gid, { cred });
+  location.replace("#g/" + gid);
+}
+
+/* ---------- home ---------- */
+function viewHome() {
+  $hero.innerHTML = `
+    <h1>Gift exchanges,<br>minus the chaos.</h1>
+    <p>Run a Secret Santa for your hostel wing, class, or office in two minutes. Everyone adds a private wishlist, names are drawn fairly, and you can drop anonymous hints to your giftee.</p>`;
+  const groups = Object.entries(loadGroups());
+  const today = new Date(); today.setDate(today.getDate() + 6);
+  const defaultDate = today.toISOString().slice(0, 10);
+  $app.innerHTML = `
+    ${groups.length ? `
+    <section class="card">
+      <h2>Your groups</h2>
+      <ul class="members">
+        ${groups.map(([gid, g]) => `
+          <li><div class="avatar" style="background:${colorFor(g.groupName || gid)}">🎄</div>
+            <div class="grow"><b>${esc(g.groupName || "Secret Santa group")}</b><div class="small muted">as ${esc(g.myName || "you")}</div></div>
+            <a class="btn btn-sm btn-pine" href="#g/${esc(gid)}">Open</a></li>`).join("")}
+      </ul>
+    </section>` : ""}
+    <section class="card">
+      <h2>Start a new Secret Santa</h2>
+      <p class="muted small">You'll be the organizer. You can share the invite on WhatsApp next.</p>
+      <form id="createForm" autocomplete="off">
+        <label for="gName">Group name</label>
+        <input id="gName" maxlength="60" placeholder="e.g. Aryabhatta Hostel, C Wing" required>
+        <label for="oName">Your name</label>
+        <input id="oName" maxlength="40" placeholder="e.g. Pihu" required>
+        <div class="grid2">
+          <div><label for="budget">Budget per gift</label><input id="budget" type="number" min="0" max="100000" step="50" value="500" inputmode="numeric"></div>
+          <div><label for="xDate">Exchange day</label><input id="xDate" type="date" value="${defaultDate}"></div>
+        </div>
+        <button class="btn-block" type="submit">Create group 🎄</button>
+      </form>
+    </section>
+    <section class="card tint">
+      <h3>How it works</h3>
+      <ol class="steps">
+        <li><b>Create a group</b> and share the invite link.</li>
+        <li><b>Everyone joins</b> and writes a private wishlist. Only their Secret Santa will ever see it.</li>
+        <li><b>The organizer draws names.</b> No one gets themselves, and you can stop roommates or couples from drawing each other.</li>
+        <li><b>Shop and drop hints.</b> Ask your giftee questions anonymously, or get AI gift ideas that fit the budget.</li>
+      </ol>
+    </section>
+    <p class="footer">Built on AWS Lambda, API Gateway, DynamoDB and Amazon Bedrock · Groups auto-delete after 90 days</p>`;
+
+  document.getElementById("createForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button");
+    busy(btn, true, "Creating…");
+    try {
+      const name = document.getElementById("gName").value;
+      const organizerName = document.getElementById("oName").value;
+      const r = await api("POST", "/api/groups", {
+        name, organizerName,
+        budget: Number(document.getElementById("budget").value || 0),
+        exchangeDate: document.getElementById("xDate").value,
+      });
+      saveGroup(r.groupId, { cred: r.credential, groupName: name.trim(), myName: organizerName.trim() });
+      flag("ssorted.new." + r.groupId, "1");
+      location.hash = "#g/" + r.groupId;
+    } catch (err) { toast(err.message, true); busy(btn, false); }
+  });
+}
+
+/* ---------- join ---------- */
+async function viewJoin(gid, invite) {
+  const mine = loadGroups()[gid];
+  if (mine && mine.cred) { location.replace("#g/" + gid); return; }
+  $hero.innerHTML = `<h1>You're invited! 🎉</h1><p>Join the gift exchange and add your wishlist.</p>`;
+  $app.innerHTML = `<div class="card loading">Loading invite…</div>`;
+  let g;
+  try { g = (await api("GET", `/api/groups/${encodeURIComponent(gid)}?invite=${encodeURIComponent(invite)}`)).group; }
+  catch (err) {
+    $app.innerHTML = `<div class="card center"><h2>Hmm, that didn't work</h2><p class="muted">${esc(err.message)}</p><a class="btn" href="#">Go home</a></div>`;
+    return;
+  }
+  const d = daysTo(g.exchangeDate);
+  $hero.innerHTML = `<h1>${esc(g.name)}</h1><p>You've been invited to a Secret Santa. ${g.memberCount} ${g.memberCount === 1 ? "person has" : "people have"} joined so far.</p>`;
+  if (g.drawn) {
+    $app.innerHTML = `<div class="card center"><h2>Names already drawn</h2><p class="muted">This group has closed. Ask the organizer if they can start a new round.</p></div>`;
+    return;
+  }
+  $app.innerHTML = `
+    <section class="card">
+      <div class="chips" style="margin:0 0 6px">
+        <span class="chip gold">Budget ${rupees(g.budget)}</span>
+        ${g.exchangeDate ? `<span class="chip">Exchange on ${prettyDate(g.exchangeDate)}${d !== null && d >= 0 ? ` · ${d === 0 ? "today" : d + " days to go"}` : ""}</span>` : ""}
+      </div>
+      <form id="joinForm" autocomplete="off">
+        <label for="jName">Your name</label>
+        <input id="jName" maxlength="40" placeholder="The name your friends know you by" required>
+        <button class="btn-block" type="submit">Join the exchange</button>
+      </form>
+      <p class="small muted" style="margin-top:12px">No sign-up or password needed. We'll give you a private link so you can get back in from any device.</p>
+    </section>`;
+  document.getElementById("joinForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector("button");
+    busy(btn, true, "Joining…");
+    try {
+      const myName = document.getElementById("jName").value.trim();
+      const r = await api("POST", `/api/groups/${gid}/join`, { invite, name: myName });
+      saveGroup(gid, { cred: r.credential, groupName: g.name, myName });
+      flag("ssorted.new." + gid, "1");
+      location.hash = "#g/" + gid;
+    } catch (err) { toast(err.message, true); busy(btn, false); }
+  });
+}
+
+/* ---------- group dashboard ---------- */
+let state = null;
+
+async function viewGroup(gid) {
+  const saved = loadGroups()[gid];
+  if (!saved || !saved.cred) {
+    $hero.innerHTML = `<h1>Private link needed</h1>`;
+    $app.innerHTML = `<div class="card center"><p>This device doesn't have your key for this group. Open the private link you saved when you joined, or ask the organizer for the invite link.</p><a class="btn" href="#">Go home</a></div>`;
+    return;
+  }
+  if (!state || state.gid !== gid) $app.innerHTML = `<div class="loading">Loading your group…</div>`;
+  try {
+    const data = await api("GET", "/api/me", null, saved.cred);
+    state = { gid, cred: saved.cred, ...data, thread: (state && state.gid === gid && state.thread) || "giftee" };
+    saveGroup(gid, { groupName: data.group.name, myName: data.me.name });
+    renderGroup();
+  } catch (err) {
+    if (err.status === 401 || err.status === 404) {
+      $hero.innerHTML = `<h1>Can't open this group</h1>`;
+      $app.innerHTML = `<div class="card center"><p class="muted">${esc(err.message)}</p><button class="btn-ghost" id="forget">Remove it from this device</button></div>`;
+      document.getElementById("forget").onclick = () => { forgetGroup(gid); location.hash = "#"; };
+    } else {
+      $app.innerHTML = `<div class="card center"><p>${esc(err.message)}</p><button id="retry">Try again</button></div>`;
+      document.getElementById("retry").onclick = () => viewGroup(gid);
+    }
+  }
+}
+
+function renderGroup() {
+  const { group: g, me, members, giftee } = state;
+  const d = daysTo(g.exchangeDate);
+  const countdown = d === null ? "" : d > 1 ? `${d} days to go` : d === 1 ? "Tomorrow!" : d === 0 ? "It's gift day! 🎉" : "Exchange done";
+  $hero.innerHTML = `
+    <h1>${esc(g.name)}</h1>
+    <div class="chips">
+      <span class="chip gold">Budget ${rupees(g.budget)}</span>
+      ${g.exchangeDate ? `<span class="chip">${prettyDate(g.exchangeDate)} · ${countdown}</span>` : ""}
+      <span class="chip">${members.length} ${members.length === 1 ? "person" : "people"}</span>
+    </div>`;
+
+  const isNew = flag("ssorted.new." + g.id) === "1";
+  let html = "";
+
+  if (isNew) html += cardSaveLink(true);
+
+  if (!g.drawn) {
+    html += `
+      <section class="card tint">
+        <h3>${me.isAdmin ? "You're the organizer 👑" : `Hi ${esc(me.name)} 👋`}</h3>
+        <p class="small" style="margin:0">${me.isAdmin
+          ? "Share the invite, wait for everyone to add a wishlist, then draw names below."
+          : "Add your wishlist while everyone joins. Names will be drawn by the organizer soon."}</p>
+      </section>`;
+    html += cardInvite();
+    html += cardWishlist(true);
+    html += cardMembers();
+    if (me.isAdmin) html += cardAdmin();
+  } else {
+    html += cardReveal();
+    const revealed = flag("ssorted.seen." + g.id) === "1";
+    if (giftee && revealed) {
+      html += cardGiftee();
+      html += cardIdeas();
+      html += cardChat();
+      html += cardStatus();
+    }
+    if (me.isAdmin) html += cardProgress();
+    html += cardWishlist(false);
+    html += cardMembers();
+  }
+  if (!isNew) html += cardSaveLink(false);
+  html += `<p class="footer"><a href="#">← All groups</a></p>`;
+  $app.innerHTML = html;
+  bindGroup();
+  if (g.drawn && document.getElementById("chat")) { loadThread(); pollTimer = setInterval(() => { if (!document.hidden) loadThread(true); }, 15000); }
+}
+
+/* ----- cards ----- */
+function privateLink() { return location.origin + location.pathname + "#k/" + encodeURIComponent(state.cred); }
+function inviteLink() { return location.origin + location.pathname + "#join/" + state.group.id + "/" + encodeURIComponent(state.invite || ""); }
+
+function cardSaveLink(highlight) {
+  return `
+    <section class="card" ${highlight ? 'style="border:2px solid var(--gold)"' : ""}>
+      ${highlight ? `<h3>🔑 Save your private link</h3><p class="small">This link is your key to this group. Save it (or send it to yourself on WhatsApp) so you can get back in from any phone or laptop. Don't share it with anyone else.</p>`
+                  : `<details><summary>🔑 Your private link</summary><p class="small muted" style="margin-top:8px">Use this to open your group on another device. Keep it to yourself.</p>`}
+      <div class="linkbox"><input readonly value="${esc(privateLink())}" id="pLink"><button class="btn-sm btn-pine" data-copy="pLink">Copy</button></div>
+      ${highlight ? `<button class="btn-ghost btn-sm" id="savedIt" style="margin-top:12px">I've saved it</button>` : `</details>`}
+    </section>`;
+}
+
+function cardInvite() {
+  const msg = `Join our Secret Santa "${state.group.name}"! 🎁 Budget ${rupees(state.group.budget)}. Add your wishlist here: ${inviteLink()}`;
+  return `
+    <section class="card">
+      <h2>Invite people</h2>
+      <p class="small muted">Anyone with this link can join until names are drawn.</p>
+      <div class="linkbox"><input readonly value="${esc(inviteLink())}" id="iLink"><button class="btn-sm btn-pine" data-copy="iLink">Copy</button></div>
+      <a class="btn btn-wa btn-block" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">Share on WhatsApp</a>
+    </section>`;
+}
+
+function cardWishlist(open) {
+  const { me } = state;
+  const inner = `
+      <p class="small muted">Only your Secret Santa will see this. One idea per line. Links are fine.</p>
+      <label for="wl">Wishlist</label>
+      <textarea id="wl" maxlength="2200" placeholder="Woollen socks (size 8)&#10;Gajak or chikki&#10;A pocket diary for 2027">${esc((me.wishlist || []).join("\n"))}</textarea>
+      <label for="wn">A note for your Santa <span class="muted small">(optional)</span></label>
+      <input id="wn" maxlength="400" placeholder="T-shirt size M · love tea · no perfumes please" value="${esc(me.note || "")}">
+      <button class="btn-block btn-pine" id="saveWl">Save wishlist</button>`;
+  if (open) return `<section class="card"><h2>Your wishlist ${me.wishlist && me.wishlist.length ? "✅" : ""}</h2>${inner}</section>`;
+  return `<section class="card"><details><summary>Edit your own wishlist</summary>${inner}</details></section>`;
+}
+
+function cardMembers() {
+  const { members, me, group } = state;
+  const withList = members.filter((m) => m.hasWishlist).length;
+  return `
+    <section class="card">
+      <div class="row spread"><h2 style="margin:0">Who's in</h2><span class="small muted">${withList}/${members.length} wishlists added</span></div>
+      <ul class="members">
+        ${members.map((m) => `
+          <li>
+            <div class="avatar" style="background:${colorFor(m.name)}">${esc(initials(m.name))}</div>
+            <div class="grow"><b>${esc(m.name)}</b>${m.id === me.id ? ' <span class="muted small">(you)</span>' : ""}${m.isAdmin ? ' <span class="small">👑</span>' : ""}</div>
+            ${m.hasWishlist ? '<span class="tick">✓ wishlist</span>' : '<span class="pending">no wishlist yet</span>'}
+            ${me.isAdmin && !group.drawn && m.id !== me.id ? `<button class="x" title="Remove ${esc(m.name)}" data-remove="${esc(m.id)}">×</button>` : ""}
+          </li>`).join("")}
+      </ul>
+    </section>`;
+}
+
+function cardAdmin() {
+  const { members, exclusions } = state;
+  const name = (id) => (members.find((m) => m.id === id) || {}).name || "?";
+  const opts = members.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join("");
+  const enough = members.length >= 3;
+  return `
+    <section class="card">
+      <h2>Organizer tools</h2>
+      <h3 style="margin-top:12px">"Can't draw each other" rules</h3>
+      <p class="small muted">Stop roommates, couples or siblings from getting each other.</p>
+      ${exclusions.length ? `<div class="chips" style="margin-bottom:10px">${exclusions.map((p, i) => `<span class="chip">${esc(name(p[0]))} ✕ ${esc(name(p[1]))} <button class="x" style="padding:0 0 0 6px;font-size:.95rem" data-unrule="${i}">×</button></span>`).join("")}</div>` : ""}
+      <div class="row wrap-ok">
+        <select id="ruleA" class="grow" style="min-width:120px">${opts}</select>
+        <select id="ruleB" class="grow" style="min-width:120px">${members.map((m, i) => `<option value="${esc(m.id)}" ${i === 1 ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select>
+        <button class="btn-sm btn-ghost" id="addRule">Add rule</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+      <h3>Draw names</h3>
+      <p class="small muted">${enough ? "Once you draw, the group is locked and everyone sees who they're buying for." : "You need at least 3 people to draw names."}</p>
+      <button class="btn-block" id="drawBtn" ${enough ? "" : "disabled"}>🎲 Draw names for ${members.length} people</button>
+    </section>`;
+}
+
+function cardReveal() {
+  const { giftee, group } = state;
+  if (!giftee) return `<section class="card center"><p>Names were drawn before you joined, so you're not in this round.</p></section>`;
+  const seen = flag("ssorted.seen." + group.id) === "1";
+  return `
+    <section class="card reveal ${seen ? "" : "hidden"}" id="revealCard">
+      <div class="gift">🎁</div>
+      <h3 style="margin-top:8px">You're the Secret Santa for</h3>
+      <div class="who" id="who">${esc(giftee.name)}</div>
+      <p class="small" style="opacity:.85;margin:0">Shh! Keep it a secret.</p>
+      ${seen ? "" : `<button id="revealBtn">Tap to reveal</button>`}
+    </section>`;
+}
+
+function cardGiftee() {
+  const { giftee } = state;
+  const list = giftee.wishlist || [];
+  return `
+    <section class="card">
+      <h2>${esc(giftee.name)}'s wishlist</h2>
+      ${list.length ? `<ul class="wish">${list.map((w) => `<li>${linkify(w)}</li>`).join("")}</ul>` : `<p class="muted">${esc(giftee.name)} hasn't added anything yet. Ask them a question below!</p>`}
+      ${giftee.note ? `<div class="note">${esc(giftee.note)}</div>` : ""}
+    </section>`;
+}
+
+function linkify(text) {
+  return esc(text).replace(/(https?:\/\/[^\s<]+)/g, (u) => `<a href="${u}" target="_blank" rel="noopener nofollow">${u.length > 40 ? u.slice(0, 40) + "…" : u}</a>`);
+}
+
+function cardIdeas() {
+  const { me, group } = state;
+  return `
+    <section class="card">
+      <h2>✨ Stuck? Get gift ideas</h2>
+      <p class="small muted">AI ideas based on their wishlist and your ${rupees(group.budget)} budget.</p>
+      <div class="row">
+        <input id="ideaHint" class="grow" maxlength="200" placeholder="Anything else? e.g. loves cricket, always cold">
+      </div>
+      <button class="btn-block btn-pine" id="ideaBtn" ${me.ideasLeft > 0 ? "" : "disabled"}>Suggest gifts (${Math.max(me.ideasLeft, 0)} left)</button>
+      <div id="ideas"></div>
+    </section>`;
+}
+
+function cardChat() {
+  const { giftee, thread } = state;
+  if (!giftee) return "";
+  return `
+    <section class="card">
+      <h2>Anonymous chat</h2>
+      <div class="tabs">
+        <button data-thread="giftee" class="${thread === "giftee" ? "on" : ""}">Ask ${esc(giftee.name)}</button>
+        <button data-thread="santa" class="${thread === "santa" ? "on" : ""}">My Secret Santa</button>
+      </div>
+      <p class="small muted" id="chatHint">${thread === "giftee"
+        ? `${esc(giftee.name)} sees these as messages from "Your Secret Santa". Your name stays hidden.`
+        : "Your Secret Santa can message you here. Reply to help them pick!"}</p>
+      <div class="chat" id="chat"><div class="empty">Loading…</div></div>
+      <form class="row" id="chatForm" style="margin-top:8px">
+        <input id="chatText" class="grow" maxlength="500" placeholder="${thread === "giftee" ? "e.g. Tea or coffee person?" : "Reply to your Santa…"}" autocomplete="off">
+        <button type="submit">Send</button>
+      </form>
+    </section>`;
+}
+
+function cardStatus() {
+  if (!state.giftee) return "";
+  return `
+    <section class="card">
+      <label class="toggle"><input type="checkbox" id="readyBox" ${state.me.giftReady ? "checked" : ""}> I've got my gift ready 🎁</label>
+      <p class="small muted" style="margin:6px 0 0 34px">Lets the organizer know you're sorted. Nobody else sees it.</p>
+    </section>`;
+}
+
+function cardProgress() {
+  const { members } = state;
+  const ready = members.filter((m) => m.giftReady).length;
+  const pct = members.length ? Math.round((ready / members.length) * 100) : 0;
+  return `
+    <section class="card">
+      <h2>Gift progress 👑</h2>
+      <div class="progress"><div style="width:${pct}%"></div></div>
+      <p class="small muted">${ready} of ${members.length} people have their gift ready.</p>
+      ${ready < members.length ? `<p class="small">Still shopping: ${members.filter((m) => !m.giftReady).map((m) => esc(m.name)).join(", ")}</p>` : `<p class="small"><b>Everyone's ready. Time to celebrate! 🎉</b></p>`}
+    </section>`;
+}
+
+/* ----- actions ----- */
+function bindGroup() {
+  document.querySelectorAll("[data-copy]").forEach((b) => b.onclick = async () => {
+    const input = document.getElementById(b.dataset.copy);
+    try { await navigator.clipboard.writeText(input.value); } catch (e) { input.select(); document.execCommand && document.execCommand("copy"); }
+    toast("Copied!");
+  });
+  const saved = document.getElementById("savedIt");
+  if (saved) saved.onclick = () => { flag("ssorted.new." + state.group.id, "0"); renderGroup(); };
+
+  const saveWl = document.getElementById("saveWl");
+  if (saveWl) saveWl.onclick = async () => {
+    busy(saveWl, true, "Saving…");
+    try {
+      const wishlist = document.getElementById("wl").value.split("\n").map((s) => s.trim()).filter(Boolean).slice(0, 10);
+      const r = await api("PUT", "/api/me/wishlist", { wishlist, note: document.getElementById("wn").value }, state.cred);
+      state.me.wishlist = r.wishlist; state.me.note = r.note;
+      const mine = state.members.find((m) => m.id === state.me.id);
+      if (mine) mine.hasWishlist = !!(r.wishlist.length || r.note);
+      toast("Wishlist saved 🎀");
+      renderGroup();
+    } catch (err) { toast(err.message, true); busy(saveWl, false); }
+  };
+
+  document.querySelectorAll("[data-remove]").forEach((b) => b.onclick = async () => {
+    const m = state.members.find((x) => x.id === b.dataset.remove);
+    if (!confirm(`Remove ${m.name} from the group?`)) return;
+    try { await api("POST", "/api/admin/remove", { memberId: m.id }, state.cred); toast(`${m.name} removed`); viewGroup(state.gid); }
+    catch (err) { toast(err.message, true); }
+  });
+
+  const addRule = document.getElementById("addRule");
+  if (addRule) addRule.onclick = async () => {
+    const a = document.getElementById("ruleA").value, b = document.getElementById("ruleB").value;
+    if (a === b) return toast("Pick two different people.", true);
+    await saveRules([...state.exclusions, [a, b]]);
+  };
+  document.querySelectorAll("[data-unrule]").forEach((b) => b.onclick = async () => {
+    const list = state.exclusions.filter((_, i) => i !== Number(b.dataset.unrule));
+    await saveRules(list);
+  });
+
+  const drawBtn = document.getElementById("drawBtn");
+  if (drawBtn) drawBtn.onclick = async () => {
+    const missing = state.members.filter((m) => !m.hasWishlist).length;
+    const warn = missing ? `\n\n${missing} ${missing === 1 ? "person hasn't" : "people haven't"} added a wishlist yet (they can still add one later).` : "";
+    if (!confirm(`Draw names for ${state.members.length} people? The group will be locked after this.${warn}`)) return;
+    busy(drawBtn, true, "Drawing names… 🎲");
+    try { await api("POST", "/api/admin/draw", null, state.cred); toast("Names drawn! 🎉"); await viewGroup(state.gid); window.scrollTo(0, 0); }
+    catch (err) { toast(err.message, true); busy(drawBtn, false); }
+  };
+
+  const revealBtn = document.getElementById("revealBtn");
+  if (revealBtn) revealBtn.onclick = () => {
+    document.getElementById("revealCard").classList.remove("hidden");
+    revealBtn.remove();
+    flag("ssorted.seen." + state.group.id, "1");
+    setTimeout(() => { const y = window.scrollY; renderGroup(); window.scrollTo(0, y); }, 900);
+  };
+
+  const ideaBtn = document.getElementById("ideaBtn");
+  if (ideaBtn) ideaBtn.onclick = async () => {
+    busy(ideaBtn, true, "Thinking of ideas… ✨");
+    const box = document.getElementById("ideas");
+    try {
+      const r = await api("POST", "/api/ideas", { hint: document.getElementById("ideaHint").value }, state.cred);
+      state.me.ideasLeft = r.ideasLeft;
+      box.innerHTML = `<div style="margin-top:14px">${r.ideas.map((i) => `
+        <div class="idea">${i.price ? `<span class="price">~${rupees(i.price)}</span>` : ""}<b>${esc(i.idea)}</b>${i.why ? `<div class="small muted">${esc(i.why)}</div>` : ""}</div>`).join("")}</div>`;
+      busy(ideaBtn, false);
+      ideaBtn.innerHTML = `Suggest again (${Math.max(r.ideasLeft, 0)} left)`;
+      ideaBtn.disabled = r.ideasLeft <= 0;
+    } catch (err) { toast(err.message, true); busy(ideaBtn, false); }
+  };
+
+  document.querySelectorAll("[data-thread]").forEach((b) => b.onclick = () => { state.thread = b.dataset.thread; renderGroup(); });
+
+  const chatForm = document.getElementById("chatForm");
+  if (chatForm) chatForm.onsubmit = async (e) => {
+    e.preventDefault();
+    const input = document.getElementById("chatText");
+    const text = input.value.trim();
+    if (!text) return;
+    const btn = chatForm.querySelector("button");
+    busy(btn, true, "…");
+    try {
+      await api("POST", "/api/messages", { thread: state.thread, text }, state.cred);
+      input.value = "";
+      await loadThread();
+    } catch (err) { toast(err.message, true); }
+    busy(btn, false);
+  };
+
+  const readyBox = document.getElementById("readyBox");
+  if (readyBox) readyBox.onchange = async () => {
+    try {
+      await api("POST", "/api/me/status", { giftReady: readyBox.checked }, state.cred);
+      state.me.giftReady = readyBox.checked;
+      toast(readyBox.checked ? "Nice! Marked as ready 🎁" : "Marked as still shopping");
+      if (state.me.isAdmin) viewGroup(state.gid);
+    } catch (err) { toast(err.message, true); readyBox.checked = !readyBox.checked; }
+  };
+}
+
+async function saveRules(list) {
+  try {
+    const r = await api("PUT", "/api/admin/exclusions", { exclusions: list }, state.cred);
+    state.exclusions = r.exclusions;
+    renderGroup();
+  } catch (err) { toast(err.message, true); }
+}
+
+async function loadThread(quiet) {
+  const box = document.getElementById("chat");
+  if (!box || !state.giftee) return;
+  const which = state.thread;
+  try {
+    const r = await api("GET", "/api/messages?thread=" + which, null, state.cred);
+    if (which !== state.thread) return;
+    const otherName = which === "giftee" ? state.giftee.name : "Your Secret Santa";
+    box.innerHTML = r.messages.length
+      ? r.messages.map((m) => `<div class="bubble ${m.mine ? "me" : "them"}">${esc(m.text)}<time>${m.mine ? "You" : esc(otherName)} · ${timeAgo(m.at)}</time></div>`).join("")
+      : `<div class="empty">${which === "giftee" ? `No messages yet. Ask ${esc(state.giftee.name)} something, like their favourite colour.` : "Your Secret Santa hasn't said anything yet."}</div>`;
+    box.scrollTop = box.scrollHeight;
+  } catch (err) { if (!quiet) box.innerHTML = `<div class="empty">${esc(err.message)}</div>`; }
+}
+
+route();
+</script>
+</body>
+</html>
