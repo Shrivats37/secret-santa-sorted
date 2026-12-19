@@ -35,8 +35,14 @@ KEEP_DAYS = 90
 MAX_MEMBERS = 80
 MAX_IDEAS_PER_PERSON = 5
 
+STORAGE = os.environ.get("STORAGE", "dynamodb")
 _dynamodb = boto3.resource("dynamodb")
-_table = _dynamodb.Table(TABLE_NAME)
+if STORAGE == "s3":
+    # Fallback for places without DynamoDB, e.g. a locked-down workshop sandbox.
+    from store_s3 import S3Table
+    _table = S3Table(os.environ["BUCKET"], os.environ.get("PREFIX", "secret-santa/"))
+else:
+    _table = _dynamodb.Table(TABLE_NAME)
 _bedrock = None
 _INDEX_HTML = None
 
@@ -534,12 +540,19 @@ def run_draw(event, _params):
                 "ExpressionAttributeValues": {":g": assignment[mid], ":s": santa_of[mid]},
             }
         })
-    try:
-        _dynamodb.meta.client.transact_write_items(TransactItems=actions)
-    except ClientError as err:
-        if err.response["Error"]["Code"] == "TransactionCanceledException":
-            raise ApiError(409, "The group changed while drawing (someone joined or left). Please try again.")
-        raise
+    busy_msg = "The group changed while drawing (someone joined or left). Please try again."
+    if STORAGE == "s3":
+        try:
+            _table.transact_updates(actions)
+        except RuntimeError:
+            raise ApiError(409, busy_msg)
+    else:
+        try:
+            _dynamodb.meta.client.transact_write_items(TransactItems=actions)
+        except ClientError as err:
+            if err.response["Error"]["Code"] == "TransactionCanceledException":
+                raise ApiError(409, busy_msg)
+            raise
     return _json(200, {"drawn": True, "count": len(ids)})
 
 

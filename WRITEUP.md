@@ -63,6 +63,6 @@ The whole point of Secret Santa is that you don't know who your Santa is, so I w
 - A reveal-party mode on gift day
 - Product previews for wishlist links
 
-**Try it:** [live link]
-**Code:** [GitHub link]
+**Try it:** [live link, added after deploy]
+**Code:** https://github.com/Shrivats37/secret-santa-sorted
 **Demo video:** [video link]
